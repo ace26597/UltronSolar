@@ -27,8 +27,16 @@ function env(name: string): string | undefined {
     return value ? value : undefined;
 }
 
+/**
+ * Chat models OpenAI has retired or is retiring (gpt-4o* on 14 Jan 2027). A
+ * name left over in the Vercel settings would stop the chat from answering, so
+ * these are skipped in favour of the default.
+ */
+const RETIRED_CHAT_MODELS = /^gpt-(3\.5|4|5-mini|5-nano)/i;
+
 export function chatModel(): string {
-    return env('OPENAI_CHAT_MODEL') || env('OPENAI_MODEL_NAME') || DEFAULT_OPENAI_MODEL;
+    const configured = [env('OPENAI_CHAT_MODEL'), env('OPENAI_MODEL_NAME')];
+    return configured.find(name => name && !RETIRED_CHAT_MODELS.test(name)) || DEFAULT_OPENAI_MODEL;
 }
 
 export function billExtractModel(): string {
