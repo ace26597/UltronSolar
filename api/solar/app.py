@@ -132,9 +132,9 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 
-# Set SOLAR_SIMULATION_DISABLED=1 in Vercel to switch the paid endpoints off
-# without a code change (job creation and job runs then answer 503).
-SIMULATION_DISABLED = os.getenv("SOLAR_SIMULATION_DISABLED", "").strip().lower() in ("1", "true", "yes")
+# The paid endpoints are off unless SOLAR_SIMULATION_DISABLED=0 is set in Vercel:
+# no page on the site calls them. While off, job creation and job runs answer 503.
+SIMULATION_DISABLED = (os.getenv("SOLAR_SIMULATION_DISABLED") or "1").strip().lower() in ("1", "true", "yes")
 
 MAX_IMAGE_BYTES = int(4.5 * 1024 * 1024)  # Vercel refuses larger request bodies anyway
 MAX_META_CHARS = 2000

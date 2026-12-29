@@ -82,13 +82,15 @@ export async function POST(req: Request) {
       return badRequest(`Message is too long. Please keep it under ${MAX_MESSAGE_CHARS} characters.`);
     }
 
-    // A phone number: digits with the usual separators, 7 to 15 digits in all.
+    // Digits with the usual separators, at least 7 of them. The upper bounds leave
+    // room for two numbers ("98765 43210 / 91234 56789"): the quote wizard shows
+    // success even when this route refuses, so a refusal here would lose the lead.
     const phoneDigits = phone.replace(/\D/g, "");
     if (
-      phone.length > 25 ||
-      !/^[+\d][\d\s().-]*$/.test(phone) ||
+      phone.length > 50 ||
+      !/^[+\d(][\d\s()+.,\/-]*$/.test(phone) ||
       phoneDigits.length < 7 ||
-      phoneDigits.length > 15
+      phoneDigits.length > 30
     ) {
       return badRequest("Please enter a valid phone number.");
     }
